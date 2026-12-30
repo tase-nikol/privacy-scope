@@ -1,0 +1,12 @@
+{
+  "sdk_int": 37,
+  "sdk_int_full": 3700000,
+  "release": "17",
+  "codename": "REL",
+  "build_id": "UKQ1.231108.001",
+  "security_patch": "2026-12-01",
+  "model": "CPH2645",
+  "conscrypt_module": "null (370549380)",
+  "webview": "com.google.android.webview 159.0.8154.107",
+  "gms": "26.49.34 (260400-1044288524) (264934035)"
+}

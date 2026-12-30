@@ -59,7 +59,7 @@ private val pages = listOf(
     Page(
         Icons.Filled.Phone,
         "Why PrivacyScope asks to be a VPN",
-        "Android only lets an app see which other apps go online if it acts as a VPN. " +
+        "To see how each app connects, without root, Android requires PrivacyScope to act as a VPN. " +
             "PrivacyScope's VPN works only inside your phone:",
         listOf(
             "Your internet traffic is not sent to us. It goes straight to where it was going.",

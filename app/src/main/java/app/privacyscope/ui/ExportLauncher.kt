@@ -4,7 +4,14 @@ import android.provider.DocumentsContract
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import app.privacyscope.PrivacyScopeApplication
@@ -14,10 +21,12 @@ import java.io.IOException
 
 /**
  * The research export (two CSV files, see research/paperA/README.md), into a folder the user
- * picks; the exported records are then deleted from the app. Unchanged from the Capture screen.
+ * picks; the exported records are then deleted from the app. The returned function first asks the
+ * user to confirm, because the records are deleted after a successful export.
  */
 @Composable
 fun rememberExportLauncher(): () -> Unit {
+    var confirming by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val app = context.applicationContext as PrivacyScopeApplication
     val export = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
@@ -41,5 +50,16 @@ fun rememberExportLauncher(): () -> Unit {
             main.execute { Toast.makeText(context, message, Toast.LENGTH_LONG).show() }
         }
     }
-    return { export.launch(null) }
+    if (confirming) {
+        AlertDialog(
+            onDismissRequest = { confirming = false },
+            title = { Text(PlainText.EXPORT_CONFIRM_TITLE) },
+            text = { Text(PlainText.EXPORT_CONFIRM_TEXT) },
+            confirmButton = {
+                TextButton(onClick = { confirming = false; export.launch(null) }) { Text("Choose folder") }
+            },
+            dismissButton = { TextButton(onClick = { confirming = false }) { Text("Cancel") } },
+        )
+    }
+    return { confirming = true }
 }

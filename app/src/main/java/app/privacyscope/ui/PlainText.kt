@@ -82,5 +82,12 @@ object PlainText {
         "A quantum-safe connection uses newer encryption that's built to resist future quantum computers. " +
             "Data sent with older encryption could be recorded today and unlocked by such computers years from now."
 
+    const val EXPORT_CONFIRM_TITLE = "Export and delete?"
+
+    /** Shown before every research export: the records are deleted once they're saved. */
+    const val EXPORT_CONFIRM_TEXT =
+        "PrivacyScope saves its records as two files in a folder you choose, then deletes them from the app. " +
+            "Your score and app labels start again from zero. If saving fails, nothing is deleted."
+
     const val SCORE_CAPTION = "of your apps' traffic is protected against future quantum computers"
 }

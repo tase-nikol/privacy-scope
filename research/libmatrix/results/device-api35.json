@@ -1,0 +1,12 @@
+{
+  "sdk_int": 35,
+  "sdk_int_full": 3500000,
+  "release": "15",
+  "codename": "REL",
+  "build_id": "AE3A.240806.036",
+  "security_patch": "2024-09-05",
+  "model": "sdk_gphone64_arm64",
+  "conscrypt_module": "null (350820300)",
+  "webview": "com.google.android.webview 124.0.6367.219",
+  "gms": "24.23.35 (190400-646585959) (242335038)"
+}

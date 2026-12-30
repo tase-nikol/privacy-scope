@@ -12,14 +12,14 @@ import app.privacyscope.readiness.ExposureReason
  */
 object PlainText {
     fun label(e: Exposure) = when (e) {
-        Exposure.PROTECTED -> "Protected"
-        Exposure.PARTLY -> "Partly protected"
-        Exposure.EXPOSED -> "Exposed"
+        Exposure.PROTECTED -> "Quantum-safe"
+        Exposure.PARTLY -> "Partly quantum-safe"
+        Exposure.EXPOSED -> "Not quantum-safe"
         Exposure.NOT_ENOUGH_DATA -> "Not checked yet"
     }
 
     /** One sentence: why the app got its label. */
-    fun reason(r: ExposureReason, sensitive: Boolean): String = when (r) {
+    fun reason(r: ExposureReason, sensitive: Boolean, mostServicesDecline: Boolean = false): String = when (r) {
         ExposureReason.ALL_PROTECTED ->
             "This app's connections use the newer kind of encryption, built to resist future quantum computers."
         ExposureReason.MIXED ->
@@ -29,7 +29,7 @@ object PlainText {
             if (sensitive) "This app uses older encryption, including for banking, health or messaging services, which future quantum computers may be able to break."
             else "This app still uses older encryption, which future quantum computers may be able to break."
         ExposureReason.SERVICES_NOT_READY ->
-            "This app asks for the newer encryption, but most of the services it connects to don't use it yet."
+            "This app asks for the newer encryption, but ${if (mostServicesDecline) "most" else "some"} of the services it connects to don't use it yet."
         ExposureReason.TOO_FEW ->
             "PrivacyScope has only seen a few of this app's connections so far."
         ExposureReason.CANT_TELL ->
@@ -74,6 +74,13 @@ object PlainText {
         "Encrypted data sent today can be recorded and kept. Future quantum computers may be able to " +
             "unlock it years from now. Newer encryption is built to prevent that. PrivacyScope checks which " +
             "kind each app uses. It doesn't use quantum computers itself and never reads what your apps send."
+
+    const val QUANTUM_SAFE_TITLE = "What does quantum-safe mean?"
+
+    /** Two sentences, linked from Home. */
+    const val QUANTUM_SAFE_MEANS =
+        "A quantum-safe connection uses newer encryption that's built to resist future quantum computers. " +
+            "Data sent with older encryption could be recorded today and unlocked by such computers years from now."
 
     const val SCORE_CAPTION = "of your apps' traffic is protected against future quantum computers"
 }

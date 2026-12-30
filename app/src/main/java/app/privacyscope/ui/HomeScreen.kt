@@ -128,6 +128,9 @@ private fun ScoreCard(summary: PhoneExposure?) {
                 StatusChip(exposure)
             }
             Text(PlainText.phoneSummary(exposure), style = MaterialTheme.typography.bodyMedium)
+            Collapsible(PlainText.QUANTUM_SAFE_TITLE) {
+                Text(PlainText.QUANTUM_SAFE_MEANS, style = MaterialTheme.typography.bodyMedium)
+            }
             Collapsible("Why this matters") {
                 Text(PlainText.WHY_IT_MATTERS, style = MaterialTheme.typography.bodyMedium)
             }

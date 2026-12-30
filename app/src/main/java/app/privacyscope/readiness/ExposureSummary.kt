@@ -57,6 +57,19 @@ data class AppExposure(
 ) {
     val assessed: Int get() = labels.filterKeys { it != PqLabel.UNKNOWN }.values.sum()
     val connections: Int get() = labels.values.sum()
+
+    /**
+     * True if more than half of the services (hosts) with an assessed connection were offered the
+     * newer encryption and never accepted it (PQ_CAPABLE_NOT_USED, no PQ_PROTECTED). The UI says
+     * "most of the services" only then, otherwise "some".
+     */
+    val mostServicesDecline: Boolean get() {
+        val assessedHosts = destinations.filter { d -> d.labels.any { (l, n) -> l != PqLabel.UNKNOWN && n > 0 } }
+        val declining = assessedHosts.count { d ->
+            (d.labels[PqLabel.PQ_CAPABLE_NOT_USED] ?: 0) > 0 && (d.labels[PqLabel.PQ_PROTECTED] ?: 0) == 0
+        }
+        return declining * 2 > assessedHosts.size
+    }
 }
 
 data class PhoneExposure(

@@ -95,4 +95,26 @@ class ExposureSummaryTest {
         assertEquals(3, d.connections)
         assertEquals(setOf("0x11ec", "0x001d"), d.selectedGroups)
     }
+
+    @Test
+    fun mostServicesDeclineOnlyWhenMoreThanHalfAreCounted() {
+        // 3 services assessed: 2 declined (offered, never protected), 1 classical. 2 of 3: most.
+        val most = build(
+            row("a", "one.example", PqLabel.PQ_CAPABLE_NOT_USED, 2, "0x001d"),
+            row("a", "two.example", PqLabel.PQ_CAPABLE_NOT_USED, 1, "0x001d"),
+            row("a", "three.example", PqLabel.CLASSICAL_ONLY, 1, "0x001d"),
+            row("a", "four.example", PqLabel.UNKNOWN, 5),
+        ).apps.single()
+        assertEquals(ExposureReason.SERVICES_NOT_READY, most.reason)
+        assertTrue(most.mostServicesDecline)
+        // 4 services: 2 declined, 1 protected, 1 classical. Half is not most.
+        val some = build(
+            row("b", "one.example", PqLabel.PQ_CAPABLE_NOT_USED, 3, "0x001d"),
+            row("b", "two.example", PqLabel.PQ_CAPABLE_NOT_USED, 3, "0x001d"),
+            row("b", "three.example", PqLabel.PQ_PROTECTED, 1, "0x11ec"),
+            row("b", "four.example", PqLabel.CLASSICAL_ONLY, 1, "0x001d"),
+        ).apps.single()
+        assertEquals(ExposureReason.SERVICES_NOT_READY, some.reason)
+        assertEquals(false, some.mostServicesDecline)
+    }
 }

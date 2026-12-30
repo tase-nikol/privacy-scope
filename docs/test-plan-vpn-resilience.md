@@ -42,14 +42,19 @@ Run twice: with always-on off, and with always-on on (Settings, see R).
 
 | ID | Steps (adb) | Pass if |
 |---|---|---|
+| K0-notify | after Start | the ongoing, silent "PrivacyScope is checking your apps" notification is shown (foreground service, type `systemExempted`) |
+| K0-job | after Start | the 15-minute watchdog job (`CaptureWatchdogJob`, id 4201) is scheduled |
 | K1 | `input keyevent HOME`, 5 s, `am kill app.privacyscope` | process not killed, capture still tunnelling |
 | K2 | `am send-trim-memory app.privacyscope RUNNING_CRITICAL` | same as K1 |
-| K3 | open 3 HTTPS sites, then `run-as app.privacyscope kill -9 <pid>` (process death, as the low-memory killer does) | both modes: capture back in a new process and tunnelling within 60 s, without user action (sticky restart; consent still valid) |
+| K3 | open 3 HTTPS sites, then `run-as app.privacyscope kill -9 <pid>` (process death, as the low-memory killer does) | both modes: capture back in a new process and tunnelling without user action (consent still valid). The script gives the sticky restart 60 s; if Android dropped it (see "Sticky restart race") it runs the watchdog job (`cmd jobscheduler run -f app.privacyscope 4201`), which must restart capture within 30 s. The result says which path worked |
+| K3-ongoing | after K3 | the ongoing notification is back |
 | K3-notify | after K3 | a "Capture was interrupted" notification is posted |
-| K3-ui | after K3, open the Capture tab | shows "Stop capture" |
-| K3-data | count stored handshakes and events before and after K3 (`run-as ... cat databases/privacyscope.db`, counts only) | every handshake stored before the kill is still stored; events show `UNEXPECTED_END` then `START:restart` |
+| K3-ui | after K3, open Home | shows "Stop checking" |
+| K3-data | count stored handshakes and events before and after K3 (`run-as ... cat databases/privacyscope.db`, counts only) | every handshake stored before the kill is still stored; events show `UNEXPECTED_END` then `START:restart` (sticky) or `START:watchdog` |
 | K4 | `am force-stop app.privacyscope` (user action) | always-on off: VPN removed, device online, not restarted (force-stop cancels restarts). always-on on: recorded only (INFO) |
-| K4-ui | after K4, open the app | the Capture tab says "Capture stopped unexpectedly at HH:MM" |
+| K4-ui | after K4, open the app | Home shows "Start checking" and **no** "stopped unexpectedly" message: a force-stop is the user's own stop, recorded as `STOP:force_stop` at the exit time (Android 11+ exit reasons) |
+| K4-job | always-on off: after K4-ui, run the watchdog job | capture stays stopped and the job is cancelled: the watchdog never undoes a force-stop |
+| K5 | `scripts/vpn-resilience.sh kill-natural`: `kill -9`, then wait without forcing the job | capture back within 35 min (15-minute period plus JobScheduler's flex) |
 | K-crash | | no crash entry for the package during the run |
 
 `run-as` needs the debug build. On a release build use `adb shell am crash app.privacyscope` (Android 11+)
@@ -65,7 +70,7 @@ not work: the system resets it at boot (seen on API 36).
 |---|---|---|
 | R1 | `scripts/vpn-resilience.sh reboot-alwayson` (checks the mode, `adb reboot`, waits for `sys.boot_completed`, probes every 2 s) | probe through the tunnel within 60 s of `boot_completed`, with no user action. Probes that go direct before then are reported but allowed (no lockdown). |
 | R2 | `scripts/vpn-resilience.sh reboot-lockdown` | as R1, and **no** probe goes direct before the tunnel is up |
-| R2-kill | with lockdown on: `scripts/vpn-resilience.sh kill-lockdown` (`kill -9`, then probe every 2 s for 60 s) | capture back and tunnelling within 60 s; no probe goes out directly |
+| R2-kill | with lockdown on: `scripts/vpn-resilience.sh kill-lockdown` (`kill -9`, probe every 2 s; at 60 s the watchdog job is run) | capture back and tunnelling within 90 s, via sticky restart or the job; no probe goes out directly. Without forcing, the device stays offline until the job runs (up to about 30 min): lockdown holds, so nothing leaks |
 
 Switch always-on off again in the same Settings screen afterwards.
 
@@ -173,3 +178,47 @@ with no restart scheduled, probably started by the test loop's recovery step). W
 This is a system-side race that the app cannot fix with the start mode, and the low-memory killer kills the
 same way. Persisted data and the gap record are not affected: the next start, or opening the app,
 records `UNEXPECTED_END`.
+
+## Watchdog and ongoing notification (applied 30/12/2026)
+
+- **Ongoing notification** while capture runs: "PrivacyScope is checking your apps", low importance
+  (silent, no pop-up), with a Stop action. The service is a foreground service of type
+  `systemExempted` (confirmed in `dumpsys activity services`: `isForeground=true types=0x00000400`).
+- **15-minute watchdog** (`CaptureWatchdogJob`, JobScheduler id 4201, periodic, persisted across
+  reboots). Restarts capture if it should be running (a "wanted" flag: set on start; cleared by the
+  user's Stop, by another VPN taking over, or when consent is gone), is not running, and
+  `VpnService.prepare()` returns null. Without consent it stands down, records `RESTART_BLOCKED` and
+  tells the user: it never takes the VPN back from another app.
+- **Force-stop** is the user's stop: Android 11+ exit reasons (`REASON_USER_REQUESTED`) tell the
+  watchdog and the app to stand down; recorded as `STOP:force_stop` at the exit time, with no
+  "stopped unexpectedly" message.
+- **App update** (`MY_PACKAGE_REPLACED`): restarts at once if capture was on (`START:after_update`).
+  An update is recorded by Android as `PACKAGE UPDATED`, not as a force-stop, so the two do not mix.
+  Tested on an API 35 emulator: `adb install -r` over a running capture, VPN back 1 s later.
+
+## Results 30/12/2026: watchdog re-run (Android 16, API 36, debug build)
+
+Emulator DNS was stale for this run, so the probe used `PROBE_HOST=1.1.1.1` (an IP; no DNS
+needed). K3-data counts include handshakes from earlier runs, since the browser traffic needs DNS:
+the "all kept" check holds, but this run added few new handshakes.
+
+| ID | Result | Detail |
+|---|---|---|
+| K0-notify, K0-job | PASS | notification shown, job scheduled |
+| K1, K2 | PASS | always-on off and on |
+| K3, always-on off | PASS (4 of 4 runs) | sticky restart failed every time (the race); the watchdog job restarted capture 1–2 s after it ran |
+| K3, always-on on | PASS (1 of 1) | as above: via the watchdog in 2 s |
+| K3-ongoing, K3-notify, K3-ui | PASS | |
+| K3-data | PASS | stored handshakes all kept; events end `UNEXPECTED_END:process_died`, `START:watchdog` |
+| K4 | PASS / INFO | removed, not restarted |
+| K4-ui | PASS | "Start checking", no interruption message |
+| K4-job | PASS (after a script fix) | job cancelled, capture stays stopped even when the job is run by hand. The first failure was the script matching the job's run history in `dumpsys`, not a scheduled job |
+| K-crash | PASS | |
+| R2-kill | PASS (4 of 4) | no sticky restart in any run; capture back 62–64 s after the kill via the job (run by the script at 60 s); no direct traffic (lockdown held) |
+| K5 | PASS (1 run) | job not forced: capture back **1,132 s (19 min)** after the kill, `START:watchdog` |
+
+What this means: after a process death that Android does not restart, capture now comes back by
+itself, typically within 15–30 minutes (JobScheduler's period plus flex; longer in Doze). Under
+lockdown the device is offline for that time (no leak). The sticky restart itself remains unreliable
+(0 of 10 kills in this run, K5 included). Coverage gaps stay visible in the export as `UNEXPECTED_END` … `START:watchdog`.
+

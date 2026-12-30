@@ -8,12 +8,14 @@
 #   reboot-alwayson   R1 reboot with always-on VPN (no lockdown); switch always-on on in Settings first
 #   reboot-lockdown   R2 reboot with always-on + "Block connections without VPN" switched on in Settings
 #   kill-lockdown     R2-kill: SIGKILL the capture under always-on + lockdown
+#   kill-natural      K5: SIGKILL, then wait up to 35 min for the restart without forcing the watchdog job
 #   alwayson-off      how to switch always-on off again
 #   battery-start     B1: reset batterystats and record the starting level (real phone, unplugged)
 #   battery-end       B1: collect level, app power estimate, CPU time and wakelocks
 #   battery-workload  B1: the 3-hour workload (one burst of traffic every 15 min)
 #
-# Env: ADB (default: adb on PATH), SERIAL (adb -s), PROBE_HOST (default one.one.one.one: answers plain HTTP reliably).
+# Env: ADB (default: adb on PATH), SERIAL (adb -s), PROBE_HOST (default one.one.one.one: answers plain HTTP reliably;
+#      1.1.1.1 works without DNS).
 # The probe is an HTTP HEAD from the device shell (uid 2000), which the VPN routes like any app.
 set -u
 ADB=${ADB:-adb}
@@ -65,6 +67,24 @@ wait_until() {
     echo timeout; return 1
 }
 probe_is_tunnel() { [ "$(probe)" = tunnel ]; }
+dns_ok() { sh_ ping -c1 -W3 one.one.one.one | grep -q '1 received'; }
+
+WATCHDOG_JOB=4201 # CaptureWatchdogJob.JOB_ID
+job_gone() { ! watchdog_scheduled; }
+running_notification() { sh_ dumpsys notification --noredact | grep -q 'PrivacyScope is checking your apps'; }
+# Only the registered-jobs line ("JOB #u0a213/4201: ..."); the run history also names the job.
+watchdog_scheduled() { sh_ dumpsys jobscheduler $PKG | grep -qE "^ *JOB #u[0-9]+a[0-9]+/$WATCHDOG_JOB:"; }
+# After a kill: give the sticky restart 60 s; if Android dropped it (the race in the test plan),
+# run the 15-minute watchdog job now instead of waiting for it. Prints "sticky <s>", "watchdog <s>"
+# or "none". $1 = the killed pid.
+wait_restart() {
+    local pid=$1 t
+    back() { probe_is_tunnel && [ -n "$(app_pid)" ] && [ "$(app_pid)" != "$pid" ]; }
+    if t=$(wait_until 60 back); then echo "sticky $t"; return 0; fi
+    sh_ cmd jobscheduler run -f $PKG $WATCHDOG_JOB >/dev/null
+    if t=$(wait_until 30 back); then echo "watchdog $t"; return 0; fi
+    echo none; return 1
+}
 vpn_down() { ! vpn_up; }
 
 # Finds a UI element by its exact text and taps its centre (last match wins: tabs are at the bottom).
@@ -77,15 +97,29 @@ tap_text() {
     set -- $b
     $ADB shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
 }
-screen_has() { sh_ uiautomator dump /sdcard/ps-ui.xml >/dev/null; sh_ cat /sdcard/ps-ui.xml | grep -q "text=\"$1\""; }
-open_capture_tab() { sh_ am start -W -n $PKG/.MainActivity >/dev/null; sleep 1; tap_text Capture; sleep 1; }
+# uiautomator dump sometimes fails on a screen that keeps updating: try three times.
+screen_has() {
+    local _
+    for _ in 1 2 3; do
+        sh_ uiautomator dump /sdcard/ps-ui.xml >/dev/null
+        sh_ cat /sdcard/ps-ui.xml | grep -q "text=\"$1\"" && return 0
+        sleep 2
+    done
+    return 1
+}
+# Opens the Home tab (skipping the one-time introduction if it shows), where checking is started and stopped.
+open_capture_tab() {
+    sh_ am start -W -n $PKG/.MainActivity >/dev/null; sleep 1
+    tap_text "Skip" && sleep 1 # only shown before the introduction was finished
+    tap_text Home; sleep 1
+}
 start_capture() {
     vpn_up && return 0
     open_capture_tab
-    tap_text "Start capture" || { log "no Start capture button"; return 1; }
+    tap_text "Start checking" || { log "no Start checking button"; return 1; }
     wait_until 15 vpn_up >/dev/null
 }
-stop_capture() { vpn_up || return 0; open_capture_tab; tap_text "Stop capture"; wait_until 10 vpn_down >/dev/null; }
+stop_capture() { vpn_up || return 0; open_capture_tab; tap_text "Stop checking"; wait_until 10 vpn_down >/dev/null; }
 
 # Opens three HTTPS sites in the browser, so the capture sees TLS/QUIC handshakes.
 tls_traffic() {
@@ -155,8 +189,13 @@ test_kill() {
     sh_ logcat -b crash -c
     local always; always=$(sh_ settings get secure always_on_vpn_app)
     log "always-on VPN app: $always"
+    dns_ok || log "WARNING: device DNS is dead: tls_traffic cannot run, so K3-data is void (cold-boot the emulator)"
     start_capture || { result K0 FAIL "capture did not start"; summary; return; }
     local pid t; pid=$(app_pid)
+    if running_notification; then result K0-notify PASS "ongoing 'PrivacyScope is checking your apps' notification shown"
+    else result K0-notify FAIL "no ongoing notification while capture runs"; fi
+    if watchdog_scheduled; then result K0-job PASS "15-minute watchdog job scheduled"
+    else result K0-job FAIL "watchdog job $WATCHDOG_JOB not scheduled"; fi
 
     log "K1: app in background, then am kill (what the system does to cached apps)"
     sh_ input keyevent HOME; sleep 5
@@ -175,27 +214,29 @@ test_kill() {
     log "stored before the kill: $before"
     sh_ run-as $PKG kill -9 "$pid"
     local t_down; t_down=$(wait_until 15 vpn_down)
-    # START_STICKY: Android restarts the service, which resumes because VPN consent is still ours.
-    t=$(wait_until 60 probe_is_tunnel)
+    # START_STICKY restarts the service if Android keeps its record; otherwise the watchdog job does.
+    local how; how=$(wait_restart "$pid")
     local newpid; newpid=$(app_pid)
-    if [ "$t" != timeout ] && [ -n "$newpid" ] && [ "$newpid" != "$pid" ]; then
-        result K3 PASS "VPN back and tunnelling ${t}s after the kill, new process $newpid (down after ${t_down}s; always-on: $always)"
-    else result K3 FAIL "not restarted within 60 s (vpn=$(vpn_up && echo up || echo down) probe=$(probe) pid=$newpid)"; fi
+    if [ "$how" != none ]; then
+        result K3 PASS "VPN back and tunnelling, new process $newpid, via ${how% *} after ${how#* }s (down after ${t_down}s; always-on: $always)"
+    else result K3 FAIL "not restarted by sticky (60 s) or the watchdog job (30 s) (vpn=$(vpn_up && echo up || echo down) probe=$(probe) pid=$newpid)"; fi
+    if running_notification; then result K3-ongoing PASS "ongoing notification back after the restart"
+    else result K3-ongoing FAIL "no ongoing notification after the restart"; fi
     if sh_ dumpsys notification --noredact | grep -A3 "pkg=$PKG" | grep -q .; then
         sh_ dumpsys notification --noredact | grep -q "Capture was interrupted" &&
             result K3-notify PASS "'Capture was interrupted' notification posted" ||
             result K3-notify FAIL "a notification is posted but not the interruption one"
     else result K3-notify FAIL "no notification from $PKG"; fi
     open_capture_tab
-    if screen_has "Stop capture"; then result K3-ui PASS "UI shows capture running"
-    else result K3-ui FAIL "UI does not show Stop capture after the restart"; fi
+    if screen_has "Stop checking"; then result K3-ui PASS "Home shows checking is on"
+    else result K3-ui FAIL "Home does not show Stop checking after the restart"; fi
 
     # Handshakes are saved within a second of being seen, and the gap is in the event log.
     local after_kill; after_kill=$(db_counts)
     log "stored after the restart: $after_kill"
     local hs_before hs_after; hs_before=${before%% *}; hs_after=${after_kill%% *}
     if [ "${hs_before:-0}" -gt 0 ] && [ "${hs_after:-0}" -ge "$hs_before" ] &&
-        echo "$after_kill" | grep -q "UNEXPECTED_END" && echo "$after_kill" | grep -q "START:restart"; then
+        echo "$after_kill" | grep -q "UNEXPECTED_END" && echo "$after_kill" | grep -qE "START:(restart|watchdog|always_on)"; then
         result K3-data PASS "$hs_before handshakes stored before the kill all kept; events: ${after_kill#* }"
     else result K3-data FAIL "before: $before / after: $after_kill"; fi
 
@@ -208,10 +249,19 @@ test_kill() {
         if vpn_up; then result K4 INFO "always-on: VPN restarted after force-stop"; else result K4 INFO "always-on: VPN not restarted after force-stop (probe=$(probe))"; fi
     elif [ "$t" != timeout ] && [ "$(probe)" = direct ]; then result K4 PASS "VPN removed after ${t}s, device online, not restarted (force-stop cancels sticky restarts)"
     else result K4 FAIL "vpn=$(vpn_up && echo up || echo down) probe=$(probe)"; fi
-    if ! vpn_up; then # the app finds the dead session when it is opened, and says so
+    if ! vpn_up; then # force-stop is the user's own stop: no "stopped unexpectedly" message
         open_capture_tab
-        if sh_ cat /sdcard/ps-ui.xml | grep -q 'Capture stopped unexpectedly at'; then result K4-ui PASS "app reports the interruption on opening"
-        else result K4-ui FAIL "no interruption message on the Capture screen"; fi
+        if screen_has "Start checking" && ! sh_ cat /sdcard/ps-ui.xml | grep -q 'stopped unexpectedly at'; then
+            result K4-ui PASS "app shows capture stopped, no interruption message"
+        else result K4-ui FAIL "expected Start checking and no 'stopped unexpectedly' message"; fi
+    fi
+    if [ "$always" != "$PKG" ]; then # the watchdog must not undo a force-stop, even once the app is open again
+        sleep 2
+        sh_ cmd jobscheduler run -f $PKG $WATCHDOG_JOB >/dev/null; sleep 10
+        if vpn_up; then result K4-job FAIL "the watchdog job restarted capture after a force-stop"
+        elif ! wait_until 20 job_gone >/dev/null; then result K4-job FAIL "capture stayed stopped but the job is still scheduled"
+        else result K4-job PASS "watchdog stood down after the force-stop (capture stopped, job cancelled)"; fi
+        log "events: $(db_counts | grep -oE '(STOP|UNEXPECTED_END):[a-z_]*' | tail -2 | tr '\n' ' ')"
     fi
     local crashes; crashes=$(crash_count)
     [ "$crashes" -eq 0 ] && result K-crash PASS "no crash entries" || result K-crash FAIL "$crashes crash entries for $PKG"
@@ -269,16 +319,35 @@ test_kill_lockdown() {
     start_capture || { result R2-kill FAIL "capture not running"; summary; return; }
     local pid; pid=$(app_pid)
     sh_ run-as $PKG kill -9 "$pid"
-    local t0 leaks=0 t=timeout p; t0=$(now)
-    while [ $(( $(now) - t0 )) -le 60 ]; do
+    # Probe every 2 s: 60 s for the sticky restart, then run the watchdog job and give it 30 s.
+    local t0 leaks=0 t=timeout p how=none forced=0; t0=$(now)
+    while [ $(( $(now) - t0 )) -le 90 ]; do
         p=$(probe)
         [ "$p" = direct ] && leaks=$((leaks + 1))
-        if [ "$p" = tunnel ] && [ "$(app_pid)" != "$pid" ]; then t=$(( $(now) - t0 )); break; fi
+        if [ "$p" = tunnel ] && [ -n "$(app_pid)" ] && [ "$(app_pid)" != "$pid" ]; then
+            t=$(( $(now) - t0 )); how=$([ $forced = 1 ] && echo watchdog || echo sticky); break
+        fi
+        if [ $forced = 0 ] && [ $(( $(now) - t0 )) -ge 60 ]; then
+            log "no sticky restart after 60 s: running the watchdog job"
+            sh_ cmd jobscheduler run -f $PKG $WATCHDOG_JOB >/dev/null; forced=1
+        fi
         sleep 2
     done
-    if [ "$t" = timeout ]; then result R2-kill FAIL "device not back online through the tunnel within 60 s (vpn=$(vpn_up && echo up || echo down), pid=$(app_pid))"
-    elif [ "$leaks" -gt 0 ]; then result R2-kill FAIL "back after ${t}s but $leaks probes went out directly"
-    else result R2-kill PASS "capture back and tunnelling ${t}s after the kill, no direct traffic in between"; fi
+    if [ "$t" = timeout ]; then result R2-kill FAIL "device not back online through the tunnel within 90 s (vpn=$(vpn_up && echo up || echo down), pid=$(app_pid))"
+    elif [ "$leaks" -gt 0 ]; then result R2-kill FAIL "back after ${t}s via $how but $leaks probes went out directly"
+    else result R2-kill PASS "capture back and tunnelling ${t}s after the kill via $how, no direct traffic in between"; fi
+    summary
+}
+# K5: does the watchdog fire by itself? Kill, then wait without forcing the job. JobScheduler runs a
+# 15-minute periodic job somewhere in its period (flex), later if the device is dozing.
+test_kill_natural() {
+    start_capture || { result K5 FAIL "capture not running"; summary; return; }
+    local pid t; pid=$(app_pid)
+    sh_ run-as $PKG kill -9 "$pid"
+    back() { probe_is_tunnel && [ -n "$(app_pid)" ] && [ "$(app_pid)" != "$pid" ]; }
+    if t=$(wait_until 2100 back); then
+        result K5 PASS "capture back ${t}s after the kill without forcing the job; last start: $(db_counts | grep -oE 'START:[a-z_]+' | tail -1)"
+    else result K5 FAIL "not back within 35 min (vpn=$(vpn_up && echo up || echo down), pid=$(app_pid))"; fi
     summary
 }
 alwayson_off() {
@@ -320,6 +389,7 @@ case "${1:-}" in
     reboot-alwayson) test_reboot 0 ;;
     reboot-lockdown) test_reboot 1 ;;
     kill-lockdown) test_kill_lockdown ;;
+    kill-natural) test_kill_natural ;;
     alwayson-off) alwayson_off ;;
     battery-start) battery_start ;;
     battery-end) battery_end ;;

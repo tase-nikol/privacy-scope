@@ -48,40 +48,8 @@ fun CaptureScreen() {
     val app = context.applicationContext as PrivacyScopeApplication
     val stored by remember { app.database.handshakeDao().observeCount() }.collectAsStateWithLifecycle(0)
 
-    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) PrivacyVpnService.start(context)
-    }
-
-    fun startCapture() {
-        CaptureState.interruptedAtMs.value = null
-        val intent = VpnService.prepare(context)
-        if (intent == null) PrivacyVpnService.start(context) else consent.launch(intent)
-    }
-
-    // Asked once, when capture is first started: used only to say that capture stopped unexpectedly.
-    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { startCapture() }
-
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
-        if (tree == null) return@rememberLauncherForActivityResult
-        val main = ContextCompat.getMainExecutor(context)
-        app.storage.execute {
-            val message = runCatching {
-                val resolver = context.contentResolver
-                val dir = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-                StoreExport(app.database.handshakeDao(), app.database.captureEventDao())
-                    .export(CaptureState.running.value) { name ->
-                        val doc = DocumentsContract.createDocument(resolver, dir, "text/csv", name)
-                            ?: throw IOException("could not create $name")
-                        val stream = resolver.openOutputStream(doc) ?: throw IOException("could not open $name")
-                        stream.bufferedWriter(Charsets.UTF_8)
-                    }
-            }.fold(
-                { "Exported ${it.handshakes} handshakes and ${it.events} capture events, then deleted them from the app" },
-                { "Export failed; nothing was deleted" },
-            )
-            main.execute { Toast.makeText(context, message, Toast.LENGTH_LONG).show() }
-        }
-    }
+    val startCapture = rememberCaptureStarter()
+    val export = rememberExportLauncher()
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Capture", style = MaterialTheme.typography.headlineSmall)
@@ -90,15 +58,7 @@ fun CaptureScreen() {
                 "destination. Traffic is not decrypted and nothing leaves your device.",
             style = MaterialTheme.typography.bodyMedium,
         )
-        Button(onClick = {
-            when {
-                running -> PrivacyVpnService.stop(context)
-                Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
-                    context, Manifest.permission.POST_NOTIFICATIONS,
-                ) != PackageManager.PERMISSION_GRANTED -> notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                else -> startCapture()
-            }
-        }) { Text(if (running) "Stop capture" else "Start capture") }
+        Button(onClick = { if (running) PrivacyVpnService.stop(context) else startCapture() }) { Text(if (running) "Stop capture" else "Start capture") }
 
         interruptedAt?.let {
             Text(
@@ -108,7 +68,7 @@ fun CaptureScreen() {
             )
         }
 
-        OutlinedButton(onClick = { export.launch(null) }) { Text("Export handshakes (CSV)") }
+        OutlinedButton(onClick = export) { Text("Export handshakes (CSV)") }
         Text(
             "$stored handshakes stored on this device. Export saves them, with the times capture ran, " +
                 "as two CSV files in a folder you choose, then deletes them from the app. " +

@@ -3,9 +3,12 @@ package app.privacyscope.capture
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
+import android.content.pm.ServiceInfo
 import android.net.VpnService
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.util.Log
+import androidx.core.app.ServiceCompat
 import app.privacyscope.PrivacyScopeApplication
 import app.privacyscope.data.CaptureEventType
 import app.privacyscope.readiness.ReadinessAnalyzer
@@ -44,16 +47,45 @@ class PrivacyVpnService : VpnService() {
     /**
      * START_STICKY: if the process dies, Android starts the service again with a null intent.
      * Capture then resumes only while VPN consent is still ours ([VpnService.prepare] returns null);
-     * otherwise the attempt is recorded and the user is told.
+     * otherwise the attempt is recorded and the user is told. Android does not always honour
+     * START_STICKY (see docs/test-plan-vpn-resilience.md), so [CaptureWatchdogJob] checks every 15
+     * minutes as well.
      */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopCapture(CaptureEventType.STOP, "user")
+            return START_STICKY
+        }
+        goForeground() // first: a start through startForegroundService must reach this within seconds
         when (intent?.action) {
-            ACTION_STOP -> stopCapture(CaptureEventType.STOP, "user")
             ACTION_START -> startCapture("user")
+            ACTION_WATCHDOG -> startCapture(intent.getStringExtra(EXTRA_STARTED_BY) ?: "watchdog")
             SERVICE_INTERFACE -> startCapture("always_on") // the system starts always-on VPNs with this action
             else -> startCapture("restart") // null intent: sticky restart after the process died
         }
         return START_STICKY
+    }
+
+    /** Shows the ongoing low-priority notification. Capture still runs if Android refuses it. */
+    private fun goForeground() {
+        try {
+            ServiceCompat.startForeground(
+                this,
+                CaptureNotifications.ID_RUNNING,
+                CaptureNotifications.running(this),
+                if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED else 0,
+            )
+        } catch (e: RuntimeException) { // e.g. ForegroundServiceStartNotAllowedException from the background
+            Log.w(TAG, "could not show the capture notification", e)
+        }
+    }
+
+    private fun leaveForeground() = ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+
+    /** Whether capture should come back by itself, and the 15-minute check that brings it back. */
+    private fun setWanted(wanted: Boolean) {
+        if (wanted) CaptureWatchdogJob.schedule(this) else CaptureWatchdogJob.cancel(this)
+        app.storage.execute { CaptureWanted(this).wanted = wanted }
     }
 
     @Synchronized
@@ -141,6 +173,7 @@ class PrivacyVpnService : VpnService() {
         CaptureState.flows.value = emptyList()
         CaptureState.running.value = true
         running = true
+        setWanted(true)
         storage.execute {
             val gap = app.journal.started(startedBy)
             if (gap != null) CaptureNotifications.interrupted(this, gap, resumed = true)
@@ -190,6 +223,8 @@ class PrivacyVpnService : VpnService() {
 
     /** Records why an automatic or user start did not happen, and tells the user unless they started it. */
     private fun refuseStart(type: CaptureEventType, startedBy: String, notify: () -> Unit) {
+        // No consent: another VPN or a withdrawn permission. Never try to take it back.
+        if (type == CaptureEventType.RESTART_BLOCKED) setWanted(false)
         app.storage.execute {
             val gap = app.journal.notStarted(type, startedBy)
             when {
@@ -197,6 +232,7 @@ class PrivacyVpnService : VpnService() {
                 startedBy != "user" -> notify()
             }
         }
+        leaveForeground()
         stopSelf()
     }
 
@@ -217,6 +253,10 @@ class PrivacyVpnService : VpnService() {
             CaptureState.running.value = false
             app.storage.execute { app.journal.ended(type, detail) }
         }
+        // The user stopped it, or another VPN took over: stay stopped. Otherwise (the system tore
+        // the service down) the sticky restart or the 15-minute check brings capture back.
+        if (type == CaptureEventType.STOP || type == CaptureEventType.REVOKED) setWanted(false)
+        leaveForeground()
         tun = null
         engine = null
         flowTable = null
@@ -244,9 +284,21 @@ class PrivacyVpnService : VpnService() {
         private const val PURGE_EVERY_TICKS = 3600
         const val ACTION_START = "app.privacyscope.action.START_CAPTURE"
         const val ACTION_STOP = "app.privacyscope.action.STOP_CAPTURE"
+        const val ACTION_WATCHDOG = "app.privacyscope.action.WATCHDOG_START"
+        private const val EXTRA_STARTED_BY = "started_by"
 
         fun start(context: Context) {
             context.startService(Intent(context, PrivacyVpnService::class.java).setAction(ACTION_START))
+        }
+
+        /**
+         * From [CaptureWatchdogJob] or [UpdateReceiver]; [startedBy] is the START event's detail.
+         * Throws if Android does not let the app start it from the background.
+         */
+        fun startFromBackground(context: Context, startedBy: String = "watchdog") {
+            val intent = Intent(context, PrivacyVpnService::class.java).setAction(ACTION_WATCHDOG)
+                .putExtra(EXTRA_STARTED_BY, startedBy)
+            if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent) else context.startService(intent)
         }
 
         fun stop(context: Context) {

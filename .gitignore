@@ -35,3 +35,6 @@ node_modules/
 
 # Captures of real traffic belong in research/data/ (ignored above). Only anonymised test fixtures
 # (app/src/test/resources/pcap/) and test-server captures (research/libmatrix/results/) are committed.
+
+# Release builds (published as GitHub release assets, not committed)
+dist/

@@ -5,11 +5,14 @@ local TLS mirror, and collect one CSV row per (image, client, variant).
   python3 run_matrix.py                      # all images in IMAGES, all clients, default variants
   python3 run_matrix.py --images api36 --clients okhttp,webview --variants default,optin
   python3 run_matrix.py --serial emulator-5554 --images api36   # use an already running device
+  python3 run_matrix.py --serial <usb serial> --images phone --device-label "Android 17 phone" \
+      --url https://127.0.0.1:8443/mirror --reverse --out results/phone   # a real phone over USB
 
 For each image the script creates an AVD (libmatrix-<key>) if needed, boots it headless on its own
 port, installs the apps, runs each client in a fresh process, then shuts the emulator down again.
-The mirror server (server/tls_mirror) is started and stopped by the script. The device reaches it at
-https://10.0.2.2:8443.
+The mirror server (server/tls_mirror) is started and stopped by the script. An emulator reaches it at
+https://10.0.2.2:8443. A phone on USB reaches it through `adb reverse` (--reverse) at
+https://127.0.0.1:8443, so the mirror still listens on the Mac's loopback only.
 
 Output in --out (default results/): matrix.csv, mirror.jsonl (the server's log of every connection),
 device-<key>.json (what each device reported), and heatmap.svg from heatmap.py.
@@ -203,11 +206,10 @@ def shutdown(serial, proc):
 
 # ------------------------------------------------------------------ one client run
 
-def run_client(serial, client, variant, run_id, timeout=90):
+def run_client(serial, client, variant, run_id, timeout=90, url="https://10.0.2.2:8443/mirror"):
     pkg, activity, _ = CLIENTS[client]
     adb(serial, "shell", "am", "force-stop", pkg)
     adb(serial, "logcat", "-c", check=False)
-    url = "https://10.0.2.2:8443/mirror"
     adb(serial, "shell", "am", "start", "-W", "-n", f"{pkg}/{activity}",
         "--es", "lib", client, "--es", "variant", variant, "--es", "run", run_id, "--es", "url", url, timeout=60)
     t0 = time.time()
@@ -287,6 +289,9 @@ def main():
     ap.add_argument("--clients", default=",".join(CLIENTS))
     ap.add_argument("--variants", default="default")
     ap.add_argument("--serial", help="use this running device instead of booting emulators (one image only)")
+    ap.add_argument("--device-label", help="with --serial: label for a device that is not in IMAGES (e.g. a real phone)")
+    ap.add_argument("--url", default="https://10.0.2.2:8443/mirror", help="mirror URL as the device sees it")
+    ap.add_argument("--reverse", action="store_true", help="adb reverse tcp:8443 for the run (USB phone; removed afterwards)")
     ap.add_argument("--out", default=str(HERE / "results"))
     ap.add_argument("--configs", default="default", help=f"server group configs, from {list(SERVER_CONFIGS)}")
     ap.add_argument("--repeat", type=int, default=1, help="runs per cell for the first config")
@@ -328,14 +333,18 @@ def main():
 def run_all(args, out, csv_path, rows, keys, clients, variants, stamp):
     configs = args.configs.split(",")
     for n, key in enumerate(keys):
-        image, image_label = IMAGES[key]
+        image, image_label = IMAGES[key] if key in IMAGES else (None, args.device_label or key)
         started = None
         if args.serial:
             serial = args.serial
+        elif image is None:
+            raise RuntimeError(f"{key} is not in IMAGES: use --serial for a real device")
         else:
             name = ensure_avd(key, image)
             print(f"booting {name}")
             serial, started = boot(name, args.port + 2 * n, out)
+        if args.reverse:
+            adb(serial, "reverse", "tcp:8443", "tcp:8443")
         try:
             for pkg, apk in APKS.items():
                 if any(CLIENTS[c][0] == pkg for c in clients):
@@ -354,7 +363,7 @@ def run_all(args, out, csv_path, rows, keys, clients, variants, stamp):
                             for variant in variants:
                                 run_id = f"{stamp}-{key}-{config}-{rep}-{client}-{variant}"
                                 mark = mirror.offset()
-                                result = run_client(serial, client, variant, run_id)
+                                result = run_client(serial, client, variant, run_id, url=args.url)
                                 time.sleep(1)
                                 row = row_for(key, image_label, client, variant, result, mirror.records_since(mark))
                                 if "not available for this client" in str(row["error"]):
@@ -369,6 +378,8 @@ def run_all(args, out, csv_path, rows, keys, clients, variants, stamp):
             if device_seen:
                 (out / f"device-{key}.json").write_text(json.dumps(device_seen, indent=2))
         finally:
+            if args.reverse:
+                adb(serial, "reverse", "--remove", "tcp:8443", check=False)
             if started:
                 shutdown(serial, started)
         with open(csv_path, "w", newline="") as f:

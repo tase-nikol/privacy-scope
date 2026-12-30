@@ -1,0 +1,31 @@
+{
+  "title": "PrivacyScope: post-quantum readiness of Android app traffic",
+  "upload_type": "software",
+  "version": "0.1.0-preview",
+  "publication_date": "2026-12-30",
+  "creators": [
+    {
+      "name": "Nikolaou, Tasos"
+    }
+  ],
+  "description": "<p>PrivacyScope is an open-source Android app that shows, on the user's own phone, which apps protect their connections with post-quantum (hybrid ML-KEM) key exchange. It reads only cleartext handshake metadata, never decrypts traffic, and keeps everything on the phone.</p><p>The release also holds a measurement of ten Android HTTP client stacks (HttpsURLConnection, OkHttp, OkHttp with Conscrypt, Cronet from Play services and bundled, HttpEngine, WebView, Ktor CIO, Flutter dart:io, React Native fetch) on Android 14 to 18 beta emulators and one real Android 17 phone, with all data and a technical report (docs/report.md).</p><p>Licences: code GPL-3.0-only; report and data CC BY 4.0 (see README).</p><p>Preview: please report problems at https://github.com/tase-nikol/privacy-scope/issues.</p>",
+  "access_right": "open",
+  "license": "GPL-3.0-only",
+  "keywords": [
+    "Android",
+    "TLS",
+    "post-quantum cryptography",
+    "ML-KEM",
+    "X25519MLKEM768",
+    "privacy",
+    "measurement"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/tase-nikol/privacy-scope",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ],
+  "notes": "The technical report (docs/report.md) and the measurement data (research/libmatrix/results/, research/paperA/validation/) are licensed under CC BY 4.0."
+}

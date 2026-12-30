@@ -19,7 +19,8 @@ Signing certificate SHA-256:
   sentence on why, what you can do, and a likely reason based on the networking code the app is
   built with. Technical details are folded away.
 - Short introduction on first start: what the app does, why it needs to be a VPN, the privacy promise.
-- Settings: keep records for 1, 7 or 30 days; delete all data; export for research (CSV).
+- Settings: keep records for 1, 7 or 30 days; delete all data; export for research (CSV). Export
+  deletes the exported records from the app, and asks first.
 - Permissions and destinations for each app.
 - A quiet notification while checking is on. If Android stops checking, a background check (about
   every 15 minutes) starts it again, as long as you still allow the VPN.

@@ -14,7 +14,7 @@ with **quantum-safe** encryption, and which still use older encryption.
 
 ## Why this matters
 
-Your apps lock what they send with encryption. Someone who records that traffic today can't read it.
+Your apps lock what they send with encryption. Someone who records those connections today can't read them.
 But data recorded now could be kept for years and unlocked later, once large quantum computers exist.
 Newer encryption ("quantum-safe") is built to prevent that. Many apps already use it, and many don't yet.
 
@@ -24,7 +24,7 @@ PrivacyScope **doesn't use quantum computers**. It checks whether your apps are 
 
 - **Checks your apps' connections.** For each connection it notes which app made it, which service it
   went to, and what kind of lock (encryption) was agreed. It never looks inside.
-- **Gives your phone a quantum-safe score:** the share of your apps' traffic that is quantum-safe.
+- **Gives your phone a quantum-safe score:** the share of your apps' connections that are quantum-safe.
   Connections to banking, health and messaging services count more.
 - **Labels each app:** *Quantum-safe*, *Partly quantum-safe*, *Not quantum-safe* or *Not checked yet*.
   It explains the label in one sentence, and suggests what you can do.
@@ -40,10 +40,10 @@ PrivacyScope **doesn't use quantum computers**. It checks whether your apps are 
 
 ## Why it asks to be a VPN
 
-Android only lets an app see which other apps go online if it acts as a VPN. PrivacyScope's VPN works
-only inside your phone:
+To see how each app connects, without root, Android requires PrivacyScope to act as a VPN.
+PrivacyScope's VPN works only inside your phone:
 
-- Your internet traffic is not sent to us. It goes straight to where it was going.
+- Your apps' connections are not sent to us. They go straight to where they were going.
 - It doesn't hide your location or change your connection.
 - It can't read your messages, passwords or pages. They stay encrypted.
 - Android shows a key icon while it's on. You can stop it at any time.
@@ -56,7 +56,8 @@ only inside your phone:
 - **Only the outside of each connection:** which app, which service, and what kind of lock. Never what's
   inside, and never full web addresses.
 - **Deleted automatically** after 30 days, or sooner if you choose (1 or 7 days). You can delete
-  everything at any time. Exporting also deletes the records from the app.
+  everything at any time. Exporting saves the records to a folder you choose and then deletes them
+  from the app; it asks you first.
 - **No backups:** the records are excluded from cloud backup and from moving to a new phone.
 - **No account, no ads, no analytics.**
 
@@ -66,7 +67,8 @@ You can check all of this: the code is open.
 
 PrivacyScope isn't in the Play Store yet. You install the APK file yourself.
 
-You need Android 8.0 or newer.
+You need Android 8.0 or newer. PrivacyScope has been tested on Android 14 to 17 and
+the Android 18 beta, on emulators.
 
 1. On your phone, open the [Releases page](https://github.com/tase-nikol/privacy-scope/releases) and
    download `PrivacyScope-0.1.0-preview.apk`.
@@ -93,6 +95,11 @@ With the Android SDK: `apksigner verify --print-certs PrivacyScope-0.1.0-preview
 - Some connections can't be read (for example, some newer kinds of web connections). They're left out of
   the score, not guessed.
 - The "likely reason" comes from tests on emulators and one real phone. Your phone may differ.
+- The tests behind the likely reasons used one test server over TCP: connections over QUIC (HTTP/3)
+  weren't tested.
+- Only one real phone was tested (OnePlus, Android 17). Other makers' phones may behave differently.
+- It checks only how the key is agreed, not certificates. Certificates aren't quantum-safe anywhere yet.
+- PrivacyScope shows the problem. It doesn't make apps quantum-safe.
 - Which services count as banking, health or messaging is a small built-in list.
 
 ## For researchers and developers
@@ -101,8 +108,8 @@ With the Android SDK: `apksigner verify --print-certs PrivacyScope-0.1.0-preview
   exchange, on which Android versions, and why.
 - [Developer cheat sheet](docs/cheatsheet.md): how to make your app's connections quantum-safe.
 - `research/libmatrix/`: the test apps, the test server and all measurement data.
-- **Export for research** (Settings): saves the records as two CSV files in a folder you choose. One row
-  per connection: app, host name, port, time, TLS version, offered and selected key-exchange groups.
+- **Export for research** (Settings): saves the records as two CSV files in a folder you choose, then
+  deletes them from the app (it asks first). One row per connection: app, host name, port, time, TLS version, offered and selected key-exchange groups.
   The format is described in `research/paperA/README.md`.
 
 Build from source: `./gradlew assembleDebug`. Unit tests: `./gradlew test`. Research code:

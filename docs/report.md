@@ -7,8 +7,7 @@ Tasos Nikolaou · PrivacyScope project · version 0.1.0-preview, 30/12/2026
 *Preview: please report problems at <https://github.com/tase-nikol/privacy-scope/issues>.*
 *This report and its data are licensed under CC BY 4.0. The code is licensed under GPL-3.0.*
 
-Claims marked **TODO-CHECK** rely on outside sources that still have to be checked and cited before this
-report is cited or submitted anywhere.
+Numbers in brackets refer to the References (section 9).
 
 ---
 
@@ -16,11 +15,10 @@ report is cited or submitted anywhere.
 
 TLS connections recorded today can be stored and decrypted later if their key exchange is broken. A
 large quantum computer running Shor's algorithm would break the elliptic-curve key exchanges in use
-today (X25519, P-256). This is the "harvest now, decrypt later" threat **[TODO-CHECK: cite a standard
-description, e.g. NIST or NCSC guidance, and Mosca's risk framing]**. The defence is a key exchange
-that also resists quantum attacks. On the web this is now a hybrid of X25519 and ML-KEM-768
-(`X25519MLKEM768`, TLS group 0x11EC) **[TODO-CHECK: cite FIPS 203 (ML-KEM, NIST, 2024) and the IETF
-draft defining X25519MLKEM768 and its code point]**.
+today (X25519, P-256). This is the "harvest now, decrypt later" threat. The defence is a key exchange that also resists
+quantum attacks. On the web this is now a hybrid of X25519 and ML-KEM-768 (`X25519MLKEM768`, TLS group
+0x11EC), specified in RFC 10024 (August 2026) [1]. ML-KEM itself is standardised in NIST FIPS 203
+[12].
 
 On Android, an app doesn't choose its key exchange directly. It chooses an HTTP client (OkHttp,
 Cronet, WebView, Flutter's `dart:io`, and others). Each client sits on a TLS implementation that comes
@@ -132,6 +130,14 @@ Each connection gets a label from the server's view of the handshake:
   groups, key-share groups, selected group and HelloRetryRequest. All 314 labels recomputed from the
   tshark fields agree with the result table. As a control, we planted errors in a copy of the results
   and in a copy of the server log; the check found both.
+- **How 350 runs give 339 connections and 314 labels.** Of the 350 runs, 36 never sent a
+  ClientHello. In 30 of them, the `setNamedGroups` opt-in failed on Android 14 to 16 (15
+  HttpsURLConnection runs with no connection at all, 15 OkHttp runs with a TCP connection only). In 5
+  more, Ktor CIO failed on the fresh Android 16 emulator, and 1 Flutter `cronet_http` run timed out.
+  That leaves 314 runs with a ClientHello, each with one connection and one label: 302 PQ or classical,
+  and 12 UNKNOWN (Ktor CIO, no shared group). The server saw 25 more ClientHellos that belong to no
+  run: WebView fetched `/favicon.ico` on its own after each WebView run (5 per emulator). tshark
+  checked their fields too (314 + 25 = 339), but they have no row, so no label.
 - **Repeats.** Every default-server cell ran 3 times. All repeats agreed, except where Google Play
   services updated itself mid-run (section 4, note 2).
 - **Phone.** The phone run was checked against the server log. No packet capture was taken for it.
@@ -180,30 +186,46 @@ Notes:
 - With the broad setting, results are the same except that Ktor CIO connects (classical).
 - With the hrr setting, no client triggered a HelloRetryRequest. Every client that offers ML-KEM
   also sends an ML-KEM key share, and the classical clients don't offer it at all.
-- So no run produced PQ_CAPABLE_NOT_USED. Against a server that supports ML-KEM, "offered" and "used"
-  coincide on Android today.
+- So no run produced PQ_CAPABLE_NOT_USED. For the clients and versions tested here, and against a
+  server that supports ML-KEM, a client that offered ML-KEM always got it. This doesn't carry over to
+  servers without ML-KEM: there, the same clients get a classical group (PQ_CAPABLE_NOT_USED). It also
+  doesn't cover clients we didn't test, which might offer ML-KEM without sending a key share for it.
 
 ### 4.1 What decides the result
 
 | Where the TLS comes from | Clients | Result | Decided by |
 |---|---|---|---|
 | Bundled in the app | OkHttp + Conscrypt, bundled Cronet, Flutter `dart:io` | PQ on every version tested | the app developer |
-| Android's platform TLS | HttpsURLConnection, OkHttp, React Native | classical up to Android 17, PQ on the Android 18 beta | the Conscrypt module and Android release |
-| Play-delivered Chromium | WebView, Play services Cronet, HttpEngine | classical at Chromium 126 and earlier, PQ at 133 and later | the component version on the phone |
+| Android's platform TLS | HttpsURLConnection, OkHttp, React Native | classical with every Conscrypt module tested up to 370549380 (Android 14 to 17); PQ with module 380299999 (Android 18 beta 2) | the Conscrypt module, which Play system updates can change |
+| Play-delivered Chromium | WebView, Play services Cronet, HttpEngine | classical before Chromium 133 (measured up to 126), PQ from 133 | the component version on the phone |
 | Own TLS without ML-KEM | Ktor CIO | never PQ | the library |
 
-For Play-delivered Chromium, versions 127 to 132 weren't available to test, so the switch point is
-only known to lie in that range. Desktop Chrome enabled a hybrid post-quantum key exchange by default
-earlier than our Android data shows for WebView and Cronet **[TODO-CHECK: cite the Chrome release that
-enabled X25519Kyber768 by default, the one that switched to X25519MLKEM768, and any documentation of the
-Android WebView and Cronet rollout]**.
+The platform row describes the module versions we measured, not Android releases as such. The
+Android 17 rows also have a working opt-in (`setNamedGroups`), so "classical" there means "classical
+by default".
 
-The platform result is decided by Android's Conscrypt Mainline module. Google Play system updates can
-update that module on existing phones **[TODO-CHECK: cite Android documentation that Conscrypt is an
-updatable Mainline module]**. The phone's July 2026 system update (module 370549380) was still
-classical. The Android 18 beta module (380299999) was PQ. Whether a later system update brings PQ to
-Android 17 or older phones is an open question. PrivacyScope labels module versions between those two
-as "untested" and doesn't guess.
+For Play-delivered Chromium, we measured classical up to version 126 and PQ from 133. Desktop Chrome
+turned on a hybrid key exchange (X25519Kyber768) by default in Chrome 124 [2], and moved to
+X25519MLKEM768 (0x11EC) in Chrome 131 [3]. Google's May 2024 post [2] says the Android launch was held
+back because of the extra bandwidth and latency. That explains why WebView 124 and the Cronet provider
+126 were still classical in our data, although desktop Chrome had turned it on at version 124.
+
+The Chromium commit that turned ML-KEM on by default for mobile as well as desktop [18] landed on
+04/12/2024 and first shipped in 133.0.6876.0 (stable: 133.0.6943.39), according to Chromium Dash. This
+commit explains the switch we see for WebView, HttpEngine and the Cronet provider: Chromium 132 and
+earlier didn't have the mobile default, and 133 did. Our Android 16 builds of HttpEngine and the Cronet
+provider were 133.0.6876.3, the first release that contains it. Versions 127 to 132 weren't measured,
+but from this commit we expect them to be classical by default.
+
+The platform result is decided by Android's Conscrypt module, which is a Mainline module that Google
+Play system updates can replace on existing phones. The phone's July 2026 system update (module
+370549380) was still classical. The Android 18 beta module (380299999) was PQ. Google has announced
+post-quantum TLS upgrades for Android [4], without giving a date. Android Authority's teardown of
+Android 18 Beta 1 [5] found X25519MLKEM768 on by default in the platform TLS stack. Our Android 18
+beta 2 measurement confirms this for HttpsURLConnection, OkHttp and React Native. GrapheneOS also made
+it the default in December 2026 [6]. Whether a system update brings it to
+Android 17 or older phones is still open. PrivacyScope labels module versions between the two measured
+ones as "untested" and doesn't guess.
 
 ## 5. Recommendations for app developers
 
@@ -213,6 +235,11 @@ These follow from the results above. A one-page version is in [cheatsheet.md](ch
    classical by default. Pick one of these:
    - **Bundle Conscrypt** (2.10.0 tested) and install it as the first security provider, or give it to
      OkHttp. This was PQ on every Android version we tested. It adds a native library to the APK.
+     **Side effect:** installed as the first provider, Conscrypt handles *all* TLS in the app process,
+     including HttpsURLConnection and every third-party SDK, not just your OkHttp client. Its defaults
+     (protocols, cipher suites, groups) then replace the platform's, and it stays at the version you
+     ship until you update it. To limit the change to one client, build an `SSLContext` from the
+     Conscrypt provider and pass its socket factory to that OkHttp client only.
    - **On Android 17 and later**, call `SSLParameters.setNamedGroups` with `X25519MLKEM768` first, then
      your classical groups. Guard it with a version check: the method is missing at runtime on Android
      16 and earlier, and the call fails there.
@@ -226,11 +253,11 @@ These follow from the results above. A one-page version is in [cheatsheet.md](ch
 4. **Using Flutter?** `dart:io` HttpClient is already PQ. `cronet_http` is PQ when Play services is
    recent.
 5. **Using Ktor's CIO engine?** It can't negotiate ML-KEM, and has no setting for it. Use an engine on a
-   PQ-capable stack, for example Ktor's OkHttp engine with Conscrypt **[TODO-CHECK: confirm the Ktor
-   OkHttp engine honours a custom OkHttp client with Conscrypt]**.
+   PQ-capable stack, for example Ktor's OkHttp engine with a preconfigured OkHttp client that uses
+   Conscrypt (not measured here).
 6. **Run the servers too.** A client that offers ML-KEM only gets it from a server that supports it.
    Enable `X25519MLKEM768` on your own servers and CDN. Every PQ client we saw sends an ML-KEM key
-   share, so no extra round trip is needed **[TODO-CHECK: cite current server and CDN support]**.
+   share, so no extra round trip is needed.
 7. **Check, don't assume.** Point your app at a server like `tls_mirror` (`research/libmatrix/server`)
    and read the selected group. Or watch your app's connections with PrivacyScope on a real phone.
 
@@ -247,8 +274,10 @@ These follow from the results above. A one-page version is in [cheatsheet.md](ch
   WebView without a Play sign-in. The single real phone confirmed Android 17 for one manufacturer and
   one set of component versions. Other manufacturers, and phones with older Play components, weren't
   tested.
-- **Untested version ranges.** Chromium 127 to 132, Conscrypt modules between 370549380 and 380299999,
-  and bundled Conscrypt before 2.10.0 weren't measured.
+- **Untested version ranges.** Conscrypt modules between 370549380 and 380299999, and bundled Conscrypt
+  before 2.10.0, weren't measured. Chromium 127 to 132 weren't measured either. The Chromium commit
+  [18] says they lacked the mobile default, but a server-side experiment could still have turned it on
+  for some users.
 - **Default configurations.** Apps can change TLS settings in ways we didn't test, for example custom
   `SSLSocketFactory` chains, certificate pinning libraries or proxies.
 - **Android 18 is a beta** (beta 2, 16 KB page image). Its behaviour may change before release.
@@ -256,25 +285,39 @@ These follow from the results above. A one-page version is in [cheatsheet.md](ch
 
 ## 7. Related work
 
-- **Post-quantum TLS standards.** NIST standardised ML-KEM as FIPS 203 **[TODO-CHECK]**. The IETF TLS
-  working group's hybrid design and the X25519MLKEM768 code point **[TODO-CHECK: cite
-  draft-ietf-tls-hybrid-design and draft-ietf-tls-ecdhe-mlkem, with current status]**.
-- **Deployment on the web.** Browser vendors and CDNs have reported large shares of HTTPS traffic using
-  hybrid post-quantum key exchange **[TODO-CHECK: cite Cloudflare Radar or Cloudflare's published adoption
-  figures, and Chrome's announcements]**. Internet-wide scans have measured server support **[TODO-CHECK:
-  find and cite a peer-reviewed scan of server-side ML-KEM support]**. These works measure browsers and
-  servers. This report measures Android app networking libraries.
+- **Standards.** NIST FIPS 203 standardises ML-KEM [12]. RFC 10024 (August 2026) specifies the hybrid
+  TLS group X25519MLKEM768 (0x11EC) [1].
+- **Defaults in browsers and platforms.**
+  - Chrome turned on a hybrid post-quantum key exchange by default on desktop in Chrome 124
+    (X25519Kyber768) [2], and switched to X25519MLKEM768 (0x11EC) in Chrome 131 [3]. Google held back
+    the Android launch because of bandwidth and latency [2]. A Chromium commit enabled ML-KEM by default
+    on all platforms, including mobile, from Chrome 133 [18].
+  - Google has announced post-quantum TLS upgrades for Android, without a date [4]. Android
+    Authority's teardown of Android 18 Beta 1 found X25519MLKEM768 on by default [5], and our Android 18
+    beta 2 measurement confirms it (section 4.1). GrapheneOS made it the default in December 2026 [6].
+  - Apple advertises hybrid post-quantum key exchange by default in iOS 26 [7]. That is a useful
+    contrast: on iOS one system default covers apps that use the system's networking. On Android the
+    result depends on which library each app bundles and on several separately updated components.
+- **Measurements of post-quantum TLS.**
+  - Wiggers, Mankowski and Moonsamy [8] measured how TLS is used in practice, to estimate the overhead
+    of post-quantum TLS.
+  - Strauss et al. [9] did a static analysis of more than 4,000 Android apps.
+  - Neither measured the key exchange each client actually negotiates. This report does, per Android
+    HTTP client library and component version, on Android devices against one controlled server. Its
+    results also feed the labels PrivacyScope measures on users' own phones.
+  - Two recent preprints, not yet peer-reviewed, also address post-quantum TLS deployment:
+    Wickramasinghe et al. [10] and Dubey and Varshney [11].
 - **TLS in Android apps.** Earlier studies examined how Android apps use TLS, including certificate
-  validation errors and the libraries apps rely on **[TODO-CHECK: cite Fahl et al., "Why Eve and Mallory
-  Love Android", CCS 2012; Razaghpanah et al., "Studying TLS Usage in Android Apps", CoNEXT 2017]**.
-  Their measurements predate post-quantum key exchange.
+  validation errors and the libraries apps rely on: Fahl et al. [13] and Razaghpanah et al. [14]. Their
+  measurements predate post-quantum key exchange. Razaghpanah et al. found that about 84% of 7,258
+  Android apps used the operating system's default TLS APIs [14]. That is why the platform default
+  matters so much. The figure is from 2017, and today's share may differ.
 - **On-device traffic measurement.** VPN-based tools observe app traffic on Android without root:
-  PCAPdroid, NetGuard, TrackerControl and RethinkDNS **[TODO-CHECK: cite project pages or papers;
-  TrackerControl has an academic paper]**, and the Lumen Privacy Monitor **[TODO-CHECK]**. PrivacyScope
+  PCAPdroid, NetGuard, TrackerControl [15], RethinkDNS, and the Lumen Privacy Monitor [16]. PrivacyScope
   uses the same `VpnService` approach. It reads only cleartext handshake metadata and doesn't decrypt.
 - **Post-quantum libraries.** Open Quantum Safe (liboqs, oqs-provider) offers experimental
-  post-quantum TLS for OpenSSL **[TODO-CHECK]**. BoringSSL, which underlies Chromium, Conscrypt and
-  Dart, supports X25519MLKEM768 **[TODO-CHECK: version and date]**.
+  post-quantum TLS for OpenSSL [17]. BoringSSL, which underlies Chromium, Conscrypt and Dart,
+  implements X25519MLKEM768 [19].
 
 ## 8. Data and reproduction
 
@@ -290,3 +333,44 @@ Everything is in the repository (`research/libmatrix/`):
 Steps are in `research/libmatrix/README.md`. A full emulator run takes about 45 minutes on an M-series
 Mac. For a phone: `run_matrix.py --serial <usb serial> --images phone --device-label "…" --url
 https://127.0.0.1:8443/mirror --reverse`.
+
+## 9. References
+
+1. IETF. RFC 10024 (defines X25519MLKEM768 for TLS). August 2026. <https://www.rfc-editor.org/rfc/rfc10024.html>
+2. Google. "Advancing Our Amazing Bet on Asymmetric Cryptography". 23/05/2024.
+   <https://blog.google/chromium/advancing-our-amazing-bet-on-asymmetric/>
+3. Google Security Blog. "A new path for Kyber on the web". 13/09/2024. The TLS code point changes from
+   0x6399 (X25519Kyber768) to 0x11EC (X25519MLKEM768), with the switch in Chrome 131.
+   <https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html>
+4. Google. Post-quantum security on Android. Blog post, 10/12/2026.
+   <https://blog.google/security/post-quantum-security-on-android/>
+5. Android Authority. Android 18 Beta 1 APK teardown: quantum-resistant encryption for apps. 14/12/2026.
+   <https://androidauthority.com/android-18-beta-1-quantum-resistant-encryption-apps-apk-teardown-3746149>
+6. eWeek. "GrapheneOS Makes Post-Quantum TLS the Default: What Changes". 07/12/2026.
+   <https://www.eweek.com/news/grapheneos-post-quantum-tls-default/>
+7. Apple. "Prepare your network for quantum-secure encryption in TLS". Support document.
+   <https://support.apple.com/122756>
+8. Wiggers, Mankowski, Moonsamy. "TLS → Post-Quantum TLS: Inspecting the TLS landscape for PQC
+   adoption on Android". WMTC 2023 (IEEE EuroS&P Workshops). <https://pqshield.com/?p=2695>
+9. Strauss, Upadhyay, Siddique, Baggili, Farooq. "Assessing and Enhancing Quantum Readiness in Mobile
+   Apps". IEEE S&P 2025 poster. arXiv:2506.00790. <https://arxiv.org/abs/2506.00790>
+10. Wickramasinghe, Li, Jha, Shaghaghi. "Mind the Gap: Policy vs Reality in Post-Quantum TLS
+    Deployment". Preprint, arXiv:2607.29005. <https://arxiv.org/abs/2607.29005>
+11. Dubey, Varshney. "Measurement Study of Post-Quantum Readiness of Internet: 2026". Preprint,
+    arXiv:2606.16473. <https://arxiv.org/abs/2606.16473>
+12. NIST. FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard. 13/08/2024.
+    <https://csrc.nist.gov/pubs/fips/203/final>
+13. Fahl, Harbach, Muders, Baumgärtner, Freisleben, Smith. "Why Eve and Mallory Love Android". ACM CCS
+    2012, pp. 50–61. <https://doi.org/10.1145/2382196.2382205>
+14. Razaghpanah, Niaki, Vallina-Rodriguez, Sundaresan, Amann, Gill. "Studying TLS Usage in Android
+    Apps". ACM CoNEXT 2017, pp. 350–362. <https://doi.org/10.1145/3143361.3143400>
+15. Kollnig, Shadbolt. "TrackerControl: Transparency and Choice around App Tracking". Journal of Open
+    Source Software 7(75), 4270, 2022. <https://doi.org/10.21105/joss.04270>
+16. Razaghpanah et al. "Haystack: A Multi-Purpose Mobile Vantage Point in User Space" (the platform
+    later called Lumen). arXiv:1510.01419. <https://arxiv.org/abs/1510.01419>
+17. Open Quantum Safe project. <https://openquantumsafe.org>
+18. Chromium. "Enable PostQuantumKyber (i.e. ML-KEM) on all platforms by default" (including mobile).
+    Commit ed1a8b05, commit position 1391386.
+    <https://chromium.googlesource.com/chromium/src/+/ed1a8b05afa0cd16e9aa7e7c9b64041f8575f463>
+19. BoringSSL. "Implement X25519MLKEM768 for TLS". Commit 7fb4d3da.
+    <https://boringssl.googlesource.com/boringssl/+/7fb4d3da5082225c7180267e9daad291887ce982>

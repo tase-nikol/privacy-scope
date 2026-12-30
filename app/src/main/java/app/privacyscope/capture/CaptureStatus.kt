@@ -12,6 +12,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.privacyscope.MainActivity
+import app.privacyscope.R
 import app.privacyscope.data.CaptureEventDao
 import app.privacyscope.data.CaptureEventEntity
 import java.time.Instant
@@ -69,6 +70,48 @@ object CaptureNotifications {
         "Another VPN took over or VPN permission was withdrawn. Open PrivacyScope to start capture again.",
     )
 
+    private const val CHANNEL_RUNNING = "capture_running"
+    const val ID_RUNNING = 2
+
+    /**
+     * The ongoing, silent notification shown while capture runs (the foreground-service
+     * notification). Low importance: no sound, no pop-up, minimised in the shade. Not
+     * dismissable while capture runs; it has a Stop action.
+     */
+    fun running(context: Context): android.app.Notification {
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManagerCompat.from(context).createNotificationChannel(
+                NotificationChannel(CHANNEL_RUNNING, "Checking is on", NotificationManager.IMPORTANCE_LOW).apply {
+                    description = "Shown while PrivacyScope records connection metadata"
+                    setShowBadge(false)
+                },
+            )
+        }
+        val stop = PendingIntent.getService(
+            context, 1,
+            Intent(context, PrivacyVpnService::class.java).setAction(PrivacyVpnService.ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        return NotificationCompat.Builder(context, CHANNEL_RUNNING)
+            .setSmallIcon(R.drawable.ic_capture)
+            .setContentTitle("PrivacyScope is checking your apps")
+            .setContentText("Only how connections are locked is recorded, never what's inside.")
+            .setContentIntent(openApp(context))
+            .addAction(0, "Stop", stop)
+            .setOngoing(true)
+            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .build()
+    }
+
+    private fun openApp(context: Context) = PendingIntent.getActivity(
+        context, 0,
+        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
     private fun post(context: Context, title: String, text: String) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -83,11 +126,7 @@ object CaptureNotifications {
                 },
             )
         }
-        val open = PendingIntent.getActivity(
-            context, 0,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        val open = openApp(context)
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_notify_error)
             .setContentTitle(title)

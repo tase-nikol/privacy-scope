@@ -1,0 +1,4 @@
+<resources>
+    <!-- Dark window background before Compose draws: no white flash in dark mode. -->
+    <style name="Theme.PrivacyScope" parent="android:Theme.Material.NoActionBar" />
+</resources>

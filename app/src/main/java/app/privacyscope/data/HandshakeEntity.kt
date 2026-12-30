@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
  * One row per TLS/QUIC handshake, holding exactly the columns of the CSV export (see
  * research/paperA/README.md) and nothing else: no payloads, no URLs beyond SNI, no byte counts.
  * Values are stored as exported; an empty string means "not seen". Kept in app-private storage,
- * deleted after export or after [Retention.MAX_AGE_MS].
+ * deleted after export or after the retention period (at most [Retention.MAX_AGE_MS]).
  */
 @Entity(tableName = "handshake", indices = [Index("timestampMs")])
 data class HandshakeEntity(

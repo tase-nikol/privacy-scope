@@ -46,11 +46,11 @@ capturing": coverage runs from a `START` to the next `STOP`, `REVOKED` or `UNEXP
 
 | event | detail | Meaning |
 |---|---|---|
-| `START` | `user`, `always_on`, `restart`, `after_export` | Capture began: from the app, by the system's always-on VPN, by Android restarting the service after the process died, or (`after_export`) capture was already running when the previous export was taken. |
-| `STOP` | `user` | The user stopped capture. |
+| `START` | `user`, `always_on`, `restart`, `watchdog`, `after_update`, `after_export`, `after_delete` | Capture began: from the app, by the system's always-on VPN, by Android restarting the service after the process died, by the app's 15-minute check after Android did not restart it, or right after the app was updated (an update stops the process). `after_export` / `after_delete`: capture was already running when the previous export was taken, or when the user deleted all data in Settings; coverage before that mark is not in this export. |
+| `STOP` | `user`, `force_stop` | The user stopped capture, in the app or with Force stop in Android's settings (`force_stop`: timestamp from Android's exit record, Android 11+; on older versions a force-stop shows as `UNEXPECTED_END`). |
 | `REVOKED` | | Another VPN took over, or VPN permission was withdrawn. |
 | `UNEXPECTED_END` | `process_died`, `service_destroyed` | Capture ended without a stop. For `process_died` the timestamp is the last heartbeat (written every 30 s), so the real end is up to 30 s later: the gap is never understated. |
-| `RESTART_BLOCKED` | who tried | An automatic restart was refused because VPN consent is no longer the app's. |
+| `RESTART_BLOCKED` | who tried (`watchdog: …` for the 15-minute check) | An automatic restart was refused because VPN consent is no longer the app's. |
 | `ESTABLISH_FAILED` | who tried | The VPN interface could not be created. |
 | `EXPORT` | `capture_running` or empty | The records up to here were exported. Always the last row of an events file. |
 

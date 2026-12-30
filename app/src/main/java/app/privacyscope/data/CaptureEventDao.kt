@@ -18,4 +18,7 @@ interface CaptureEventDao {
 
     @Query("DELETE FROM capture_event WHERE timestampMs < :cutoffMs")
     fun deleteOlderThan(cutoffMs: Long): Int
+
+    @Query("DELETE FROM capture_event")
+    fun deleteAll(): Int
 }

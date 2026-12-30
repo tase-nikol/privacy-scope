@@ -66,6 +66,30 @@ class CaptureJournalTest {
     }
 
     @Test
+    fun aForceStopIsTheUsersStopAtTheExitTime() {
+        journal().apply {
+            started("user")
+            now = 31_000
+            heartbeat()
+        }
+        now = 600_000 // the app is opened again later
+        val reopened = journal()
+        assertEquals(true, reopened.forceStopped(40_000))
+        assertNull(reopened.reconcile()) // closed once: no interruption on top
+        assertEquals(false, reopened.forceStopped(40_000))
+        assertEquals(listOf("1000 START user", "40000 STOP force_stop"), log())
+        assertNull(store.runningSince)
+    }
+
+    @Test
+    fun aForceStopDoesNotTouchALiveCapture() {
+        val live = journal()
+        live.started("user")
+        assertEquals(false, live.forceStopped(500))
+        assertEquals(listOf("1000 START user"), log())
+    }
+
+    @Test
     fun endWithoutStartIsIgnored() {
         journal().ended(app.privacyscope.data.CaptureEventType.STOP, "user")
         assertEquals(emptyList<String>(), log())

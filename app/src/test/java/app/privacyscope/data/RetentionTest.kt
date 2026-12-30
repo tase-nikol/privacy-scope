@@ -19,6 +19,33 @@ class RetentionTest {
         assertEquals(listOf("STOP"), ev.all().map { it.type })
     }
 
+    @Test
+    fun aShorterChoiceDeletesMoreAndUnknownChoicesMeanThirtyDays() {
+        val now = 100L * 24 * 3600 * 1000
+        val day = 24L * 3600 * 1000
+        val hs = FakeHandshakeDao()
+        val ev = FakeCaptureEventDao()
+        hs.insertAll(listOf(handshake(now - 8 * day), handshake(now - 2 * day), handshake(now - day / 2)))
+        assertEquals(1 to 0, Retention.purge(hs, ev, now, days = 7))
+        assertEquals(1 to 0, Retention.purge(hs, ev, now, days = 1))
+        assertEquals(30, Retention.days(365)) // never longer than 30 days
+        assertEquals(30, Retention.days(0))
+        assertEquals(7, Retention.days(7))
+    }
+
+    @Test
+    fun deleteAllKeepsAStartMarkWhileCaptureRuns() {
+        val hs = FakeHandshakeDao()
+        val ev = FakeCaptureEventDao()
+        hs.insertAll(listOf(handshake(1), handshake(2)))
+        ev.insert(CaptureEventEntity(timestampMs = 1, type = "START", detail = "user"))
+        assertEquals(2 to 1, Retention.deleteAll(hs, ev, captureRunning = true, nowMs = 50))
+        assertEquals(0, hs.all().size)
+        assertEquals(listOf("50 START after_delete"), ev.all().map { "${it.timestampMs} ${it.type} ${it.detail}" })
+        Retention.deleteAll(hs, ev, captureRunning = false, nowMs = 60)
+        assertEquals(0, ev.all().size)
+    }
+
     companion object {
         fun handshake(ts: Long, host: String = "example.org") = HandshakeEntity(
             timestampMs = ts, appPackage = "com.example", host = host, hostSource = "sni", dstIp = "192.0.2.10",

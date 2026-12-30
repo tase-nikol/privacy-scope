@@ -61,6 +61,18 @@ class CaptureJournal(private val store: JournalStore, private val clock: () -> L
     @Synchronized
     fun reconcile(): Interruption? = closeDeadSession()
 
+    /**
+     * The user force-stopped the app (Settings > Apps > Force stop) at [atMs], ending the running
+     * capture: recorded as a STOP, not an interruption. False if no capture was marked running.
+     */
+    @Synchronized
+    fun forceStopped(atMs: Long): Boolean {
+        if (active || store.runningSince == null) return false
+        store.insert(CaptureEventEntity(timestampMs = atMs, type = CaptureEventType.STOP.name, detail = "force_stop"))
+        store.runningSince = null
+        return true
+    }
+
     @Synchronized
     fun record(type: CaptureEventType, detail: String) {
         store.insert(CaptureEventEntity(timestampMs = clock(), type = type.name, detail = detail))

@@ -1,5 +1,7 @@
 # PrivacyScope
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25798104.svg)](https://doi.org/10.5281/zenodo.25798104)
+
 **Preview: please report problems.** This is an early version. Tell us what doesn't work:
 [open an issue](https://github.com/tase-nikol/privacy-scope/issues).
 
@@ -128,4 +130,5 @@ Third-party libraries keep their own licences.
 
 ## Cite
 
-See [CITATION.cff](CITATION.cff). GitHub shows a "Cite this repository" button for it.
+DOI: [10.5281/zenodo.25798104](https://doi.org/10.5281/zenodo.25798104). See also [CITATION.cff](CITATION.cff); GitHub shows a
+"Cite this repository" button for it.

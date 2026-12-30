@@ -10,6 +10,8 @@ one real phone (OnePlus, Android 17); default library settings. Untested version
 *Preview: please report problems at <https://github.com/tase-nikol/privacy-scope/issues>.*
 *CC BY 4.0.*
 
+**Cite as:** Nikolaou, T. (2026). *PrivacyScope: post-quantum readiness of Android app traffic* (version 0.1.0-preview). Zenodo. <https://doi.org/10.5281/zenodo.25798104>
+
 ## What you get by default
 
 | You use | Quantum-safe by default? | What decides it |

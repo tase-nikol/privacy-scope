@@ -7,6 +7,8 @@ Tasos Nikolaou · PrivacyScope project · version 0.1.0-preview, 30/12/2026
 *Preview: please report problems at <https://github.com/tase-nikol/privacy-scope/issues>.*
 *This report and its data are licensed under CC BY 4.0. The code is licensed under GPL-3.0.*
 
+**Cite as:** Nikolaou, T. (2026). *PrivacyScope: post-quantum readiness of Android app traffic* (version 0.1.0-preview). Zenodo. <https://doi.org/10.5281/zenodo.25798104>
+
 Numbers in brackets refer to the References (section 9).
 
 ---

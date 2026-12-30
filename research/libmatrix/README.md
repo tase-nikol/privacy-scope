@@ -74,6 +74,26 @@ Figures: [results/heatmap.svg](results/heatmap.svg) (default server), [heatmap-b
 | Ktor CIO | none: `TLSConfigBuilder` has no group setting | use another engine (e.g. OkHttp + Conscrypt) |
 | WebView, Cronet, HttpEngine | none needed on current versions | |
 
+## Used by the app
+
+The app's "Likely reason" line on each app page applies these results
+(`app/src/main/java/app/privacyscope/explain/`):
+- **Detection:** it recognises the networking library in each installed app's APK. Native libraries
+  (`libflutter.so`, `libreactnative*.so`, `libcronet.<version>.so`, `libconscrypt_jni.so`, `libmonochrome*.so`)
+  and dex strings (OkHttp's `okhttp/<version>` user agent, `io.ktor.client.engine.cio`, the Cronet API,
+  `android.net.http.HttpEngine`, `android.webkit.WebView`) are the evidence.
+- **Device versions:** it reads the phone's Android version, Conscrypt module, WebView, Play services
+  and HttpEngine versions.
+- **Rules (`LibMatrix.kt`):** only measured versions decide PQ or classical. Versions between the last
+  classical and the first PQ version measured are "untested", and the app does not guess for them.
+  Platform Conscrypt module: classical up to 370549380 (measured on an Android 17 phone,
+  [results/phone-android17](results/phone-android17/README.md)), PQ from 380299999; in between untested.
+- **Guard:** `LibMatrixCsvTest` replays `results/matrix.csv` and `results/phone-android17/matrix.csv`
+  through those rules: every measured label must be predicted. Update `LibMatrix.kt` when either is re-run.
+
+The sentence is always phrased as "likely". The observed label stays the result, and the inference
+is not exported.
+
 ## Validation
 
 - tshark 5.0.1 read the loopback capture of the whole run independently (`results/sample.pcap`, port 8443 only):
@@ -86,7 +106,9 @@ Figures: [results/heatmap.svg](results/heatmap.svg) (default server), [heatmap-b
 
 ## Limits
 
-- **Emulators, not phones.** WebView, Play services and Mainline modules are the images' versions
+- **Emulators, plus one phone.** A OnePlus CPH2645 on Android 17 (30/12/2026) gave the same label as
+  the Android 17 emulator in all 42 runs ([results/phone-android17](results/phone-android17/README.md)).
+- **Emulators, not phones (otherwise).** WebView, Play services and Mainline modules are the images' versions
   (or whatever Play services updated itself to during the run). Repeat the Play-delivered rows on real,
   updated phones before citing them as "Android N".
 - **One server, on loopback, by IP address.** There is no SNI, so no ECH and no per-host behaviour. HTTP/1.1

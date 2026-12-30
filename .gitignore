@@ -1,0 +1,37 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+research/data/*
+!research/data/.gitkeep
+__pycache__/
+
+# Secrets and signing keys
+*.jks
+*.keystore
+*.p12
+*.key
+.env
+.env.*
+# React Native's public template debug key (identical in every RN project), used to sign the test build
+!research/libmatrix/rn_app/android/app/debug.keystore
+
+# Local tool and editor settings
+.claude/settings.local.json
+.vscode/
+*.swp
+
+# Python
+.venv/
+venv/
+*.pyc
+.pytest_cache/
+
+# Node / Flutter (the apps in research/libmatrix also have their own .gitignore)
+node_modules/
+.dart_tool/
+
+# Captures of real traffic belong in research/data/ (ignored above). Only anonymised test fixtures
+# (app/src/test/resources/pcap/) and test-server captures (research/libmatrix/results/) are committed.

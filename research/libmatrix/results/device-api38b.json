@@ -1,0 +1,12 @@
+{
+  "sdk_int": 37,
+  "sdk_int_full": 3700002,
+  "release": "17",
+  "codename": "DEV",
+  "build_id": "DP21.261204.009",
+  "security_patch": "2026-12-05",
+  "model": "sdk_gphone16k_arm64",
+  "conscrypt_module": "null (380299999)",
+  "webview": "com.google.android.webview 157.0.8103.50",
+  "gms": "26.44.32 (260400-1015688330) (264432035)"
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trust the local test CA (research/libmatrix/server/certs/ca.pem) in addition to the system CAs.
+     Platform TLS, OkHttp on the platform, Cronet and WebView all read this. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/libmatrix_ca" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

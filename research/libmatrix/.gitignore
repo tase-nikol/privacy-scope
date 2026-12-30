@@ -1,0 +1,25 @@
+# Test CA and server private keys: generated locally by `make -C server certs`, never committed.
+server/certs/*.key
+server/tls_mirror
+
+# Build outputs and dependencies
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+flutter_app/.dart_tool/
+flutter_app/build/
+flutter_app/.flutter-plugins*
+flutter_app/android/.gradle/
+flutter_app/android/local.properties
+flutter_app/android/app/build/
+rn_app/node_modules/
+rn_app/android/.gradle/
+rn_app/android/build/
+rn_app/android/app/build/
+rn_app/android/app/.cxx/
+rn_app/android/local.properties
+rn_app/.bundle/
+
+# Per-run noise
+results/emulator-*.log

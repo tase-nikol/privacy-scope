@@ -1,0 +1,374 @@
+booting libmatrix-api37
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768:X25519, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api37   default #1 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   default #1 httpurlconnection    optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #1 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   default #1 okhttp               optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #1 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #1 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #1 ktor_cio             default  UNKNOWN              offered=0x0017;0x0018 selected=- ERR TLSException: Received alert during handshake. Level: FATAL, code: HandshakeFailure
+  api37   default #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #1 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   default #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #2 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   default #2 httpurlconnection    optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #2 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   default #2 okhttp               optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #2 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #2 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #2 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #2 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #2 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #2 ktor_cio             default  UNKNOWN              offered=0x0017;0x0018 selected=- ERR TLSException: Received alert during handshake. Level: FATAL, code: HandshakeFailure
+  api37   default #2 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #2 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #2 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   default #2 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #3 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   default #3 httpurlconnection    optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #3 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   default #3 okhttp               optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #3 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #3 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #3 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #3 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #3 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #3 ktor_cio             default  UNKNOWN              offered=0x0017;0x0018 selected=- ERR TLSException: Received alert during handshake. Level: FATAL, code: HandshakeFailure
+  api37   default #3 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #3 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   default #3 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   default #3 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768:X25519:secp256r1:secp384r1, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api37   broad   #1 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   broad   #1 httpurlconnection    optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   broad   #1 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   broad   #1 okhttp               optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   broad   #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   broad   #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   broad   #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   broad   #1 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   broad   #1 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   broad   #1 ktor_cio             default  CLASSICAL_ONLY       offered=0x0017;0x0018 selected=secp256r1 
+  api37   broad   #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   broad   #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   broad   #1 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   broad   #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768/X25519:secp256r1:secp384r1, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api37   hrr     #1 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   hrr     #1 httpurlconnection    optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   hrr     #1 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   hrr     #1 okhttp               optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   hrr     #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   hrr     #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   hrr     #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   hrr     #1 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   hrr     #1 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   hrr     #1 ktor_cio             default  CLASSICAL_ONLY       offered=0x0017;0x0018 selected=secp256r1 
+  api37   hrr     #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   hrr     #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api37   hrr     #1 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api37   hrr     #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+booting libmatrix-api38b
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768:X25519, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api38b  default #1 httpurlconnection    default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #1 httpurlconnection    optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #1 okhttp               default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #1 okhttp               optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #1 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #1 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #1 ktor_cio             default  UNKNOWN              offered=0x0017;0x0018 selected=- ERR TLSException: Received alert during handshake. Level: FATAL, code: HandshakeFailure
+  api38b  default #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #1 react_native_fetch   default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #2 httpurlconnection    default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #2 httpurlconnection    optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #2 okhttp               default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #2 okhttp               optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #2 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #2 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #2 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #2 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #2 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #2 ktor_cio             default  UNKNOWN              offered=0x0017;0x0018 selected=- ERR TLSException: Received alert during handshake. Level: FATAL, code: HandshakeFailure
+  api38b  default #2 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #2 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #2 react_native_fetch   default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #2 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #3 httpurlconnection    default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #3 httpurlconnection    optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #3 okhttp               default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #3 okhttp               optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #3 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #3 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #3 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #3 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #3 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #3 ktor_cio             default  UNKNOWN              offered=0x0017;0x0018 selected=- ERR TLSException: Received alert during handshake. Level: FATAL, code: HandshakeFailure
+  api38b  default #3 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #3 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #3 react_native_fetch   default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  default #3 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768:X25519:secp256r1:secp384r1, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api38b  broad   #1 httpurlconnection    default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  broad   #1 httpurlconnection    optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  broad   #1 okhttp               default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  broad   #1 okhttp               optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  broad   #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  broad   #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  broad   #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  broad   #1 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  broad   #1 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  broad   #1 ktor_cio             default  CLASSICAL_ONLY       offered=0x0017;0x0018 selected=secp256r1 
+  api38b  broad   #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  broad   #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  broad   #1 react_native_fetch   default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  broad   #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768/X25519:secp256r1:secp384r1, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api38b  hrr     #1 httpurlconnection    default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  hrr     #1 httpurlconnection    optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  hrr     #1 okhttp               default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  hrr     #1 okhttp               optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  hrr     #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  hrr     #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  hrr     #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  hrr     #1 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  hrr     #1 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  hrr     #1 ktor_cio             default  CLASSICAL_ONLY       offered=0x0017;0x0018 selected=secp256r1 
+  api38b  hrr     #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  hrr     #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  hrr     #1 react_native_fetch   default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api38b  hrr     #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+booting libmatrix-api34
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768:X25519, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api34   default #1 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #1 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api34   default #1 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #1 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api34   default #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #1 httpengine           default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #1 webview              default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #1 ktor_cio             default  UNKNOWN              offered=0x0017;0x0018 selected=- ERR TLSException: Received alert during handshake. Level: FATAL, code: HandshakeFailure
+  api34   default #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #1 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #2 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #2 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api34   default #2 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #2 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api34   default #2 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #2 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #2 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #2 httpengine           default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #2 webview              default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #2 ktor_cio             default  UNKNOWN              offered=0x0017;0x0018 selected=- ERR TLSException: Received alert during handshake. Level: FATAL, code: HandshakeFailure
+  api34   default #2 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #2 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #2 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #2 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #3 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #3 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api34   default #3 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #3 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api34   default #3 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #3 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #3 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #3 httpengine           default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #3 webview              default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #3 ktor_cio             default  UNKNOWN              offered=0x0017;0x0018 selected=- ERR TLSException: Received alert during handshake. Level: FATAL, code: HandshakeFailure
+  api34   default #3 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #3 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   default #3 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   default #3 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768:X25519:secp256r1:secp384r1, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api34   broad   #1 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   broad   #1 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api34   broad   #1 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   broad   #1 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api34   broad   #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   broad   #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   broad   #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   broad   #1 httpengine           default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   broad   #1 webview              default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   broad   #1 ktor_cio             default  CLASSICAL_ONLY       offered=0x0017;0x0018 selected=secp256r1 
+  api34   broad   #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   broad   #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   broad   #1 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   broad   #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768/X25519:secp256r1:secp384r1, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api34   hrr     #1 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   hrr     #1 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api34   hrr     #1 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   hrr     #1 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api34   hrr     #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   hrr     #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   hrr     #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   hrr     #1 httpengine           default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   hrr     #1 webview              default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   hrr     #1 ktor_cio             default  CLASSICAL_ONLY       offered=0x0017;0x0018 selected=secp256r1 
+  api34   hrr     #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   hrr     #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api34   hrr     #1 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api34   hrr     #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+booting libmatrix-api35
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768:X25519, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api35   default #1 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #1 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api35   default #1 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #1 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api35   default #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #1 cronet_gms           default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #1 httpengine           default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #1 webview              default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #1 ktor_cio             default  UNKNOWN              offered=0x0017;0x0018 selected=- ERR TLSException: Received alert during handshake. Level: FATAL, code: HandshakeFailure
+  api35   default #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #1 flutter_dart_io      optin    NO_CONNECTION        offered=- selected=- ERR no result in 90 s
+  api35   default #1 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #2 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #2 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api35   default #2 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #2 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api35   default #2 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #2 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #2 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #2 httpengine           default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #2 webview              default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #2 ktor_cio             default  UNKNOWN              offered=0x0017;0x0018 selected=- ERR TLSException: Received alert during handshake. Level: FATAL, code: HandshakeFailure
+  api35   default #2 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #2 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #2 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #2 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #3 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #3 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api35   default #3 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #3 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api35   default #3 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #3 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #3 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #3 httpengine           default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #3 webview              default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #3 ktor_cio             default  UNKNOWN              offered=0x0017;0x0018 selected=- ERR TLSException: Received alert during handshake. Level: FATAL, code: HandshakeFailure
+  api35   default #3 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #3 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   default #3 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   default #3 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768:X25519:secp256r1:secp384r1, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api35   broad   #1 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   broad   #1 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api35   broad   #1 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   broad   #1 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api35   broad   #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   broad   #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   broad   #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   broad   #1 httpengine           default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   broad   #1 webview              default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   broad   #1 ktor_cio             default  CLASSICAL_ONLY       offered=0x0017;0x0018 selected=secp256r1 
+  api35   broad   #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   broad   #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   broad   #1 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   broad   #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768/X25519:secp256r1:secp384r1, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api35   hrr     #1 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   hrr     #1 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api35   hrr     #1 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   hrr     #1 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api35   hrr     #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   hrr     #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   hrr     #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   hrr     #1 httpengine           default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   hrr     #1 webview              default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   hrr     #1 ktor_cio             default  CLASSICAL_ONLY       offered=0x0017;0x0018 selected=secp256r1 
+  api35   hrr     #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   hrr     #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api35   hrr     #1 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api35   hrr     #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+booting libmatrix-api36
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768:X25519, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api36   default #1 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   default #1 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api36   default #1 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   default #1 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api36   default #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #1 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #1 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #1 ktor_cio             default  NO_CLIENT_HELLO      offered=- selected=- ERR TLSException: Negotiation failed due to EOS <- ClosedSendChannelException: Channel was clo
+  api36   default #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #1 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   default #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #2 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   default #2 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api36   default #2 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   default #2 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api36   default #2 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #2 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #2 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #2 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #2 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #2 ktor_cio             default  NO_CLIENT_HELLO      offered=- selected=- ERR TLSException: Negotiation failed due to EOS <- ClosedSendChannelException: Channel was clo
+  api36   default #2 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #2 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #2 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   default #2 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #3 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   default #3 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api36   default #3 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   default #3 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api36   default #3 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #3 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #3 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #3 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #3 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #3 ktor_cio             default  NO_CLIENT_HELLO      offered=- selected=- ERR TLSException: Negotiation failed due to EOS <- ClosedSendChannelException: Channel was clo
+  api36   default #3 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #3 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   default #3 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   default #3 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768:X25519:secp256r1:secp384r1, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api36   broad   #1 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   broad   #1 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api36   broad   #1 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   broad   #1 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api36   broad   #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   broad   #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   broad   #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   broad   #1 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   broad   #1 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   broad   #1 ktor_cio             default  NO_CLIENT_HELLO      offered=- selected=- ERR TLSException: Negotiation failed due to EOS <- ClosedSendChannelException: Channel was clo
+  api36   broad   #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   broad   #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   broad   #1 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   broad   #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+tls_mirror: OpenSSL 4.1.1 1 Dec 2026, groups X25519MLKEM768/X25519:secp256r1:secp384r1, listening on 127.0.0.1:8443, log results/mirror.jsonl
+  api36   hrr     #1 httpurlconnection    default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   hrr     #1 httpurlconnection    optin    NO_CONNECTION        offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api36   hrr     #1 okhttp               default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   hrr     #1 okhttp               optin    NO_CLIENT_HELLO      offered=- selected=- ERR NoSuchMethodError: No virtual method setNamedGroups([Ljava/lang/String;)V in class Ljavax/
+  api36   hrr     #1 okhttp_conscrypt     default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   hrr     #1 cronet_gms           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   hrr     #1 cronet_bundled       default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   hrr     #1 httpengine           default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   hrr     #1 webview              default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   hrr     #1 ktor_cio             default  NO_CLIENT_HELLO      offered=- selected=- ERR TLSException: Negotiation failed due to EOS <- ClosedSendChannelException: Channel was clo
+  api36   hrr     #1 flutter_dart_io      default  PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   hrr     #1 flutter_dart_io      optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+  api36   hrr     #1 react_native_fetch   default  CLASSICAL_ONLY       offered=0x001d;0x0017;0x0018 selected=x25519 
+  api36   hrr     #1 react_native_fetch   optin    PQ_PROTECTED         offered=0x11ec;0x001d;0x0017;0x0018 selected=X25519MLKEM768 
+wrote results/matrix.csv (350 rows)
+wrote results/heatmap.svg
+wrote results/heatmap-broad.svg
+wrote results/heatmap-hrr.svg
